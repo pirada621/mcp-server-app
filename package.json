@@ -1,0 +1,17 @@
+{
+  "name": "mcp-server-app",
+  "version": "0.1.0",
+  "description": "An xmcp application with tool syntax",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "xmcp build",
+    "dev": "xmcp dev",
+    "start": "node dist/http.js"
+  },
+  "dependencies": {
+    "zod": "^3.25.76",
+    "xmcp": "^0.5.4"
+  }
+}
