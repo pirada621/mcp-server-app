@@ -1,7 +1,6 @@
 import { InferSchema, ToolMetadata } from 'xmcp';
 import { z } from 'zod';
-
-const baseUrl = 'https://backend.codingthailand.com';
+import { apiFetch } from '../config';
 
 export const schema = {
     barcode: z.string().regex(/^\d{13}$/, 'รหัส barcode ต้องเป็นตัวเลข 13 หลัก').describe('รหัส barcode ของสินค้า (13 หลัก)')
@@ -21,7 +20,7 @@ export const metadata: ToolMetadata = {
 
 export default async function getProductByBarcode({barcode}: InferSchema<typeof schema>) {
    try {
-        const res = await fetch(`${baseUrl}/v2/products/barcode/${barcode}`);
+        const res = await apiFetch(`/v2/products/barcode/${barcode}`);
         if (res.status === 404) {
             return `ไม่พบสินค้าบาร์โค้ด ${barcode} นี้ในระบบ`;
         }

@@ -1,177 +1,50 @@
-# xmcp Application
+# mcp-server-app
 
-This project was created with [create-xmcp-app](https://github.com/basementstudio/xmcp).
+MCP server สำหรับระบบ POS สร้างด้วย [xmcp](https://xmcp.dev) เชื่อมต่อกับ backend `https://backend.codingthailand.com`
 
-## Getting Started
+## Tools
 
-First, run the development server:
+| Tool | หน้าที่ |
+| --- | --- |
+| `get_today_sales` | ดูสรุปยอดขายประจำวันนี้ (ออเดอร์ รายได้ ต้นทุน กำไร) |
+| `get_product_by_barcode` | ค้นหาสินค้าด้วยบาร์โค้ด 13 หลัก |
+| `create_order` | สร้างคำสั่งซื้อใหม่ (`paymentType`, `items`, `notes`) |
+| `greet` | ตัวอย่างจาก template |
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-```
+## Prompts
 
-This will start the MCP server with the selected transport method.
+- `summarize-sales` — สรุปยอดขายประจำวัน พร้อมวิเคราะห์และให้คำแนะนำ (ปิดการวิเคราะห์ได้ด้วย `includeRecommendation: false`)
 
-## Project Structure
+## Resources
 
-This project uses the structured approach where tools, prompts, and resources are automatically discovered from their respective directories:
+- `employee-manual` — คู่มือพนักงาน POS
+- `sales-report-guide` — คู่มือสรุปยอดขายและเกณฑ์ประเมินผล
 
-- `src/tools` - Tool definitions
-- `src/prompts` - Prompt templates
-- `src/resources` - Resource handlers
+## การใช้งาน
 
-### Tools
-
-Each tool is defined in its own file with the following structure:
-
-```typescript
-import { z } from "zod";
-import { type InferSchema, type ToolMetadata } from "xmcp";
-
-export const schema = {
-  name: z.string().describe("The name of the user to greet"),
-};
-
-export const metadata: ToolMetadata = {
-  name: "greet",
-  description: "Greet the user",
-  annotations: {
-    title: "Greet the user",
-    readOnlyHint: true,
-    destructiveHint: false,
-    idempotentHint: true,
-  },
-};
-
-export default function greet({ name }: InferSchema<typeof schema>) {
-  return `Hello, ${name}!`;
-}
-```
-
-### Prompts
-
-Prompts are template definitions for AI interactions:
-
-```typescript
-import { z } from "zod";
-import { type InferSchema, type PromptMetadata } from "xmcp";
-
-export const schema = {
-  code: z.string().describe("The code to review"),
-};
-
-export const metadata: PromptMetadata = {
-  name: "review-code",
-  title: "Review Code",
-  description: "Review code for best practices and potential issues",
-  role: "user",
-};
-
-export default function reviewCode({ code }: InferSchema<typeof schema>) {
-  return `Please review this code: ${code}`;
-}
-```
-
-### Resources
-
-Resources provide data or content with URI-based access:
-
-```typescript
-import { z } from "zod";
-import { type ResourceMetadata, type InferSchema } from "xmcp";
-
-export const schema = {
-  userId: z.string().describe("The ID of the user"),
-};
-
-export const metadata: ResourceMetadata = {
-  name: "user-profile",
-  title: "User Profile",
-  description: "User profile information",
-};
-
-export default function handler({ userId }: InferSchema<typeof schema>) {
-  return `Profile data for user ${userId}`;
-}
-```
-
-## Adding New Components
-
-### Adding New Tools
-
-To add a new tool:
-
-1. Create a new `.ts` file in the `src/tools` directory
-2. Export a `schema` object defining the tool parameters using Zod
-3. Export a `metadata` object with tool information
-4. Export a default function that implements the tool logic
-
-### Adding New Prompts
-
-To add a new prompt:
-
-1. Create a new `.ts` file in the `src/prompts` directory
-2. Export a `schema` object defining the prompt parameters using Zod
-3. Export a `metadata` object with prompt information and role
-4. Export a default function that returns the prompt text
-
-### Adding New Resources
-
-To add a new resource:
-
-1. Create a new `.ts` file in the `src/resources` directory
-2. Use folder structure to define the URI (e.g., `(users)/[userId]/profile.ts` → `users://{userId}/profile`)
-3. Export a `schema` object for dynamic parameters (optional for static resources)
-4. Export a `metadata` object with resource information
-5. Export a default function that returns the resource content
-
-## Building for Production
-
-To build your project for production:
+ต้องใช้ Node.js 20 ขึ้นไป
 
 ```bash
-npm run build
-# or
-yarn build
-# or
-pnpm build
+npm install
+npm run dev      # โหมดพัฒนา
+npm run build    # build สำหรับ production
+npm start        # รัน HTTP server จาก dist/
 ```
 
-This will compile your TypeScript code and output it to the `dist` directory.
+## ตั้งค่า
 
-## Running the Server
+| ตัวแปร | ค่าเริ่มต้น | ความหมาย |
+| --- | --- | --- |
+| `BACKEND_URL` | `https://backend.codingthailand.com` | URL ของ backend |
 
-You can run the server for the transport built with:
+การเรียก API ทุกครั้งมี timeout 10 วินาที (ตั้งใน `src/config.ts`)
 
-- HTTP: `node dist/http.js`
-- STDIO: `node dist/stdio.js`
+## โครงสร้าง
 
-Given the selected transport method, you will have a custom start script added to the `package.json` file.
-
-For HTTP:
-
-```bash
-npm run start-http
-# or
-yarn start-http
-# or
-pnpm start-http
 ```
-
-For STDIO:
-
-```bash
-npm run start-stdio
-# or
-yarn start-stdio
-# or
-pnpm start-stdio
+src/
+  config.ts       ค่าที่ใช้ร่วมกัน (BASE_URL, apiFetch)
+  tools/          MCP tools
+  prompts/        MCP prompts
+  resources/      MCP resources
 ```
-
-## Learn More
-
-- [xmcp Documentation](https://xmcp.dev/docs)

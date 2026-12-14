@@ -1,15 +1,14 @@
 import { z } from "zod";
 import { type ToolMetadata, type InferSchema } from "xmcp";
-
-const BASE_URL = "https://backend.codingthailand.com";
+import { apiFetch, readErrorMessage } from "../config";
 
 export const schema = {
   paymentType: z.enum(["cash", "card", "transfer"]).describe("ประเภทการชำระเงิน"),
   notes: z.string().optional().describe("หมายเหตุคำสั่งซื้อ"),
   items: z.array(z.object({
-    productId: z.number().describe("รหัสสินค้า"),
-    quantity: z.number().describe("จำนวน"),
-  })).describe("รายการสินค้าที่ซื้อ"),
+    productId: z.number().int().positive().describe("รหัสสินค้า"),
+    quantity: z.number().int().positive().describe("จำนวน"),
+  })).min(1, "ต้องมีสินค้าอย่างน้อย 1 รายการ").describe("รายการสินค้าที่ซื้อ"),
 };
 
 export const metadata: ToolMetadata = {
@@ -29,7 +28,7 @@ export default async function createOrder({
   items,
 }: InferSchema<typeof schema>) {
   try {
-    const res = await fetch(`${BASE_URL}/v2/orders`, {
+    const res = await apiFetch("/v2/orders", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -38,8 +37,7 @@ export default async function createOrder({
     });
 
     if (!res.ok) {
-      const error = await res.json();
-      return `ไม่สามารถสร้างคำสั่งซื้อได้: ${error.message || res.statusText}`;
+      return `ไม่สามารถสร้างคำสั่งซื้อได้: ${await readErrorMessage(res)}`;
     }
 
     const data = await res.json();

@@ -1,6 +1,5 @@
 import { type ToolMetadata } from "xmcp";
-
-const BASE_URL = "https://backend.codingthailand.com";
+import { apiFetch } from "../config";
 
 export const metadata: ToolMetadata = {
   name: "get_today_sales",
@@ -15,7 +14,7 @@ export const metadata: ToolMetadata = {
 
 export default async function getTodaySales() {
   try {
-    const res = await fetch(`${BASE_URL}/v2/orders/today/summary`);
+    const res = await apiFetch("/v2/orders/today/summary");
 
     if (!res.ok) {
       return `ไม่สามารถดึงข้อมูลยอดขายวันนี้ได้: ${res.statusText}`;
