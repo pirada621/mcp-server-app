@@ -34,7 +34,7 @@ export default async function getProductByBarcode({barcode}: InferSchema<typeof 
             // structuredContent: product, // optional
             content: [
                 {
-                    type: 'text',
+                    type: 'text' as const,
                     text: `พบสินค้า: ${product.name}\n ราคา: ${product.price} stock: ${product.stock}`
                 }
             ]            

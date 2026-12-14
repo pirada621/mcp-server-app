@@ -33,18 +33,18 @@ export default async function getTodaySales() {
 
     return {
       structuredContent: data,
-      // content: [
-      //   {
-      //     type: "text" as const,
-      //     text:
-      //       `📊 สรุปยอดขายประจำวันนี้\n` +
-      //       `📅 วันที่: ${formattedDate}\n\n` +
-      //       `🛒 จำนวนออเดอร์: ${summary.totalOrders.toLocaleString("th-TH")} รายการ\n` +
-      //       `💰 รายได้รวม: ${summary.totalRevenue.toLocaleString("th-TH")} บาท\n` +
-      //       `📦 ต้นทุนรวม: ${summary.totalCost.toLocaleString("th-TH")} บาท\n` +
-      //       `✨ กำไรสุทธิ: ${summary.totalProfit.toLocaleString("th-TH")} บาท`,
-      //   },
-      // ],
+      content: [
+        {
+          type: "text" as const,
+          text:
+            `📊 สรุปยอดขายประจำวันนี้\n` +
+            `📅 วันที่: ${formattedDate}\n\n` +
+            `🛒 จำนวนออเดอร์: ${summary.totalOrders.toLocaleString("th-TH")} รายการ\n` +
+            `💰 รายได้รวม: ${summary.totalRevenue.toLocaleString("th-TH")} บาท\n` +
+            `📦 ต้นทุนรวม: ${summary.totalCost.toLocaleString("th-TH")} บาท\n` +
+            `✨ กำไรสุทธิ: ${summary.totalProfit.toLocaleString("th-TH")} บาท`,
+        },
+      ],
     };
   } catch (error) {
     return `เกิดข้อผิดพลาด: ${error instanceof Error ? error.message : "Unknown error"}`;
